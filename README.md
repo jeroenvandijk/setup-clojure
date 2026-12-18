@@ -1,5 +1,53 @@
 # setup-clojure
 
+A complete source, test, and build-tooling port of [DeLaGuardo/setup-clojure](https://github.com/DeLaGuardo/setup-clojure) to [Squint ClojureScript](https://github.com/squint-cljs/squint), based on upstream commit `904f30e4c15ed93873427f018aac3de830a2f04a`. Retains the upstream MIT license, action inputs, installer behavior and tool cache namespace.
+
+## Build and development
+
+Requires Node.js 24 and npm. No Java, JVM ClojureScript compiler, TypeScript compiler or TypeScript source is needed to build this action. All handwritten implementation, test, and build/release script code is Squint. The only direct development dependencies are `squint-cljs` (compiler), `vitest` (tests and mocks), and `esbuild` (bundle). The original Actions Toolkit runtime dependencies are unchanged.
+
+```sh
+npm ci
+npm test             # Compile implementation and tests; run Vitest
+npm run build        # Compile and bundle the action with esbuild
+npm run release      # Run tests, then package the action
+npm run check:bundle # Check the compiled action starts correctly
+```
+
+- `src/`: production code in Squint ClojureScript.
+- `lib/`: generated ES modules (ignored by Git).
+- `dist/`: self-contained JavaScript action bundle and its assets. **Commit every file from this directory** when releasing a new version.
+- `test/`: all 137 test cases written in Squint, using Vitest module mocking.
+- `scripts/`: Squint build, bundle test and release tag maintenance scripts.
+- `test-lib/` and `build-lib/`: generated JavaScript (ignored by Git).
+- `action.yml`: existing Node 24 action entry point and input contract.
+- `.github/workflows/`: existing installation smoke workflows plus the updated compile/test/bundle check.
+
+## Using this port
+
+Copy these files into your own GitHub repository (or replace the files in a fork), remove the obsolete upstream TypeScript source, TypeScript test files and Jest/ESLint/Prettier configuration files, commit the source and rebuilt `dist/`, and reference your repository:
+
+```yaml
+- uses: jeroenvandijk/setup-clojure@main
+  with:
+    cli: latest
+    bb: latest
+```
+
+The example repository name is a placeholder. No Marketplace registration is needed. Java-based tools still require a suitable Java installation in the consuming workflow.
+
+## Migration decisions
+
+Production logic is kept in one Squint module per upstream module; the small `releases.cljs` helper consolidates HTTP release metadata, archive selection and caching. Public function names and tool identifiers stay compatible. The legacy POSIX asset detection is deliberately retained for compatibility. The original source includes the same GitHub/Codeberg authentication separation, Windows installers, cache restore/save, deprecated input fallback and platform handling.
+
+The tests are written in Squint and retain the upstream mock assertions via Vitest. Squint emits the ESM tests and code; esbuild packages the runtime into CommonJS at `dist/index.cjs`. Build and release scripts are Squint as well. npm configuration and GitHub workflow metadata remain JSON and YAML, respectively. There is no handwritten JavaScript or TypeScript and no ncc dependency. The major-tag maintenance script validates full x.y.z tags before updating the lightweight major tag.
+
+Installation instructions and usage details from the upstream project follow below. Some examples continue to reference the upstream action; replace those references with your own repository to test this port.
+
+---
+
+# setup-clojure
+
 This action sets up Clojure tools environment for using in GitHub Actions.
 
 * [Clojure CLI](https://clojure.org/guides/deps_and_cli)

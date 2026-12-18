@@ -2,22 +2,19 @@
   "name": "setup-clojure",
   "version": "13.7.0",
   "private": true,
-  "description": "setup clojure action",
-  "main": "lib/setup-clojure.js",
+  "description": "Squint ClojureScript port of the setup-clojure GitHub Action",
+  "main": "dist/index.cjs",
   "scripts": {
-    "build": "tsc",
-    "format": "prettier --write **/*.ts",
-    "format-check": "prettier --check **/*.ts",
-    "lint": "eslint src/**/*.ts",
-    "package": "ncc build ./lib/setup-clojure.js --source-map",
-    "test": "jest",
-    "update-deps": "ncu -u",
-    "release": "npm run build && npm run format && npm run lint && npm run package",
-    "all": "npm run release && npm test"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/DeLaGuardo/setup-clojure.git"
+    "compile": "squint compile",
+    "compile:tests": "squint compile --paths test --output-dir test-lib",
+    "test": "npm run compile && npm run compile:tests && vitest run test-lib --testTimeout 10000",
+    "package": "npm run compile:scripts && node build-lib/build.js",
+    "build": "npm run compile && npm run package",
+    "release": "npm test && npm run package",
+    "all": "npm run release",
+    "compile:scripts": "squint compile --paths scripts --output-dir build-lib",
+    "check:bundle": "npm run compile:scripts && node build-lib/check-bundle.js",
+    "update-major-tag": "npm run compile:scripts && node build-lib/update-major-tag.js"
   },
   "keywords": [
     "actions",
@@ -35,17 +32,12 @@
     "@actions/tool-cache": "^3.0.1"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "@types/jest": "^30.0.0",
-    "@types/node": "^26.6.12",
-    "@vercel/ncc": "^0.45.1",
-    "eslint": "^10.17.0",
-    "jest": "^30.5.2",
-    "jest-circus": "^30.5.2",
-    "npm-check-updates": "^22.2.9",
-    "prettier": "3.10.2",
-    "ts-jest": "^29.4.15",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.75.0"
+    "squint-cljs": "0.16.219",
+    "vitest": "^4.0.0",
+    "esbuild": "^0.28.2"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24"
   }
 }
